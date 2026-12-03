@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import '../models/models.dart';
 
 /// Service zur Anbindung an die offizielle Schweizer Nährwertdatenbank API (FoodCASE)
 class SwissFoodApiService {
   static const String _baseUrl =
       'https://api.webapp.prod.blv.foodcase-services.com/BLV_WebApp_WS/webresources/BLV-api';
-  final HttpClient _client = HttpClient();
+  HttpClient? _client;
+  HttpClient get _httpClient => _client ??= HttpClient();
 
   /// Sucht Lebensmittel über die API (sucht zuerst IDs, lädt dann Details)
   Future<List<FoodItem>> searchFoods(
@@ -14,14 +16,14 @@ class SwissFoodApiService {
     String language = 'de',
     int limit = 5,
   }) async {
-    if (query.trim().isEmpty) return [];
+    if (kIsWeb || query.trim().isEmpty) return [];
 
     try {
       // 1. Suche nach Lebensmitteln, um die DBIDs zu erhalten
       final searchUri = Uri.parse(
         '$_baseUrl/foods?search=${Uri.encodeComponent(query)}&lang=$language&limit=$limit',
       );
-      final searchReq = await _client.getUrl(searchUri);
+      final searchReq = await _httpClient.getUrl(searchUri);
       searchReq.headers.set('Accept', 'application/json');
       final searchRes = await searchReq.close().timeout(
         const Duration(seconds: 10),
@@ -54,9 +56,10 @@ class SwissFoodApiService {
   }
 
   Future<FoodItem?> _fetchFoodDetails(int dbid, String language) async {
+    if (kIsWeb) return null;
     try {
       final detailUri = Uri.parse('$_baseUrl/food/$dbid?lang=$language');
-      final req = await _client.getUrl(detailUri);
+      final req = await _httpClient.getUrl(detailUri);
       req.headers.set('Accept', 'application/json');
       final res = await req.close().timeout(const Duration(seconds: 10));
 

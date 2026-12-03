@@ -1,21 +1,23 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import '../models/models.dart';
 
 /// Service for fetching real food items and nutritional values from Open Food Facts API.
 class OpenFoodFactsService {
-  final HttpClient _client = HttpClient();
+  HttpClient? _client;
+  HttpClient get _httpClient => _client ??= HttpClient();
 
   /// Search Open Food Facts database by product name query
   Future<List<FoodItem>> searchFoods(String query) async {
-    if (query.trim().isEmpty) return [];
+    if (kIsWeb || query.trim().isEmpty) return [];
 
     try {
       final uri = Uri.parse(
         'https://world.openfoodfacts.org/cgi/search.pl?search_terms=${Uri.encodeComponent(query)}&search_simple=1&action=process&json=1&page_size=40&cc=ch&lc=de',
       );
 
-      final request = await _client.getUrl(uri);
+      final request = await _httpClient.getUrl(uri);
       request.headers.set('User-Agent', 'NutriPointsApp/1.0 (contact@nutripoints.app)');
       final response = await request.close().timeout(const Duration(seconds: 5));
 
@@ -34,11 +36,11 @@ class OpenFoodFactsService {
 
   /// Find product by barcode number from Open Food Facts
   Future<FoodItem?> findByBarcode(String barcode) async {
-    if (barcode.trim().isEmpty) return null;
+    if (kIsWeb || barcode.trim().isEmpty) return null;
 
     try {
       final uri = Uri.parse('https://world.openfoodfacts.org/api/v2/product/$barcode.json');
-      final request = await _client.getUrl(uri);
+      final request = await _httpClient.getUrl(uri);
       request.headers.set('User-Agent', 'NutriPointsApp/1.0 (contact@nutripoints.app)');
       final response = await request.close().timeout(const Duration(seconds: 5));
 
