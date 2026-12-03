@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -25,16 +26,22 @@ import 'features/releases/screens/release_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('de_DE', null);
+  try {
+    await initializeDateFormatting('de_DE', null);
+  } catch (_) {
+    // Fallback if locale data initialization fails on web
+  }
 
-  // Trigger one-time background migration to local SQLite (non-blocking)
-  DatabaseMigrationService().migrateIfNeeded().catchError(
-    (_) => const MigrationResult(
-      alreadyMigrated: false,
-      migratedRecords: 0,
-      tableCounts: {},
-    ),
-  );
+  // Trigger one-time background migration to local SQLite on mobile/desktop
+  if (!kIsWeb) {
+    DatabaseMigrationService().migrateIfNeeded().catchError(
+      (_) => const MigrationResult(
+        alreadyMigrated: false,
+        migratedRecords: 0,
+        tableCounts: {},
+      ),
+    );
+  }
 
   // Instantiate Repositories (Persistent SharedPreferences + Hybrid Open Food Facts API)
   final foodRepo = HybridFoodRepository();

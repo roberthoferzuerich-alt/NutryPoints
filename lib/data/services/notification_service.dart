@@ -9,9 +9,11 @@ class NotificationService {
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _plugin =
-      FlutterLocalNotificationsPlugin();
+  FlutterLocalNotificationsPlugin? _plugin;
   bool _initialized = false;
+
+  FlutterLocalNotificationsPlugin get _pluginInstance =>
+      _plugin ??= FlutterLocalNotificationsPlugin();
 
   Future<void> initialize() async {
     if (_initialized || kIsWeb) return;
@@ -27,7 +29,7 @@ class NotificationService {
         guid: 'a8d4c1c2-4f9e-4c9a-9e87-7b2b5e2c1123',
       );
 
-      await _plugin.initialize(
+      await _pluginInstance.initialize(
         settings: const InitializationSettings(
           android: androidSettings,
           iOS: darwinSettings,
@@ -59,7 +61,7 @@ class NotificationService {
         ),
         iOS: DarwinNotificationDetails(),
       );
-      await _plugin.show(
+      await _pluginInstance.show(
         id: id,
         title: title,
         body: body,
@@ -104,7 +106,7 @@ class NotificationService {
         iOS: DarwinNotificationDetails(),
       );
 
-      await _plugin.zonedSchedule(
+      await _pluginInstance.zonedSchedule(
         id: id,
         title: title,
         body: body,
@@ -121,14 +123,14 @@ class NotificationService {
   Future<void> cancelNotification(int id) async {
     if (kIsWeb) return;
     try {
-      await _plugin.cancel(id: id);
+      await _pluginInstance.cancel(id: id);
     } catch (_) {}
   }
 
   Future<void> cancelAll() async {
     if (kIsWeb) return;
     try {
-      await _plugin.cancelAll();
+      await _pluginInstance.cancelAll();
     } catch (_) {}
   }
 }
