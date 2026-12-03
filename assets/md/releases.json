@@ -1,0 +1,46 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-12-03",
+    "title": "NutriPoints 1.0 – Großes Funktions-Update",
+    "summary": "Umfassendes Release mit Dark Mode, JSON-Backup, Intervallfasten, Mahlzeiten-Vorlagen, Wochenplaner & Einkaufsliste, Challenges, Nährwert-Trends, Erinnerungen, Mehrsprachigkeit (DE/FR/IT/EN) und lokaler SQLite-Migration.",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "Vollständiger Dark Mode (System, Hell, Dunkel) sowie Mehrsprachigkeit (Deutsch, Français, Italiano, English) in den Profil-Einstellungen"
+      },
+      {
+        "type": "feature",
+        "text": "JSON-Backup & Wiederherstellung für Tagebuch, Profil, Gewicht, Wasser, Schritte und eigene Daten"
+      },
+      {
+        "type": "feature",
+        "text": "Intervallfasten-Timer (12:12 bis 20:4) mit Fortschrittsring, Stoffwechselphasen und Historie im Heute-Screen"
+      },
+      {
+        "type": "feature",
+        "text": "Eigene Mahlzeiten-Vorlagen (Templates) im Tagebuch speichern und mit einem Klick buchen sowie Quick-Add für Kalorien & Makros"
+      },
+      {
+        "type": "feature",
+        "text": "Wochenplaner & automatische, kategorisierte Einkaufsliste im Entdecken-Bereich"
+      },
+      {
+        "type": "feature",
+        "text": "Erweiterte Wochen- & Monats-Nährwerttrends (7/30 Tage) mit Kalorien-Balkendiagramm und Mikronährstoff-Ampel"
+      },
+      {
+        "type": "feature",
+        "text": "Wochen-Challenges & neue Abzeichen im Fortschritts- und Gamification-Bereich"
+      },
+      {
+        "type": "feature",
+        "text": "Konfigurierbare lokale Erinnerungen (Wasser, Mahlzeiten, Wiegen, Fasten-Ende) und Release-Übersicht mit automatischer Release-Prüfung"
+      },
+      {
+        "type": "improvement",
+        "text": "Automatische, verlustfreie Migration lokaler Daten in eine SQLite-Datenbank sowie Theme-kompatible Material-3-Oberflächen"
+      }
+    ]
+  }
+]

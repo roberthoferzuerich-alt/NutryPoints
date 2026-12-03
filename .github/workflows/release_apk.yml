@@ -1,0 +1,42 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Dependencies installieren
+        run: flutter pub get
+
+      - name: Release-Prüfung
+        run: dart run tool/check_release.dart
+
+      - name: Statische Analyse
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Tests ausführen
+        run: flutter test
+
+      - name: Release APK bauen
+        run: flutter build apk --release
+
+      - name: GitHub Release erstellen / aktualisieren
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          files: build/app/outputs/flutter-apk/app-release.apk

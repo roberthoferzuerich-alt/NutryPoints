@@ -252,4 +252,17 @@ class LocalStorageService {
     final jsonStr = jsonEncode(colors);
     await prefs.setString(_keyMealColors, jsonStr);
   }
+
+  // THEME MODE PERSISTENCE
+  static const String _keyThemeMode = 'np_theme_mode';
+
+  Future<String> getThemeMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyThemeMode) ?? 'system';
+  }
+
+  Future<void> saveThemeMode(String mode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyThemeMode, mode);
+  }
 }

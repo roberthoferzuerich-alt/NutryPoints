@@ -8,6 +8,8 @@ import '../../core/widgets/custom_card.dart';
 import '../../data/mock/mock_data.dart';
 import '../../state/weight_provider.dart';
 import '../../state/water_provider.dart';
+import '../heute/achievements_screen.dart';
+import 'nutrition_trends_screen.dart';
 
 class FortschrittScreen extends StatelessWidget {
   const FortschrittScreen({super.key});
@@ -33,9 +35,14 @@ class FortschrittScreen extends StatelessWidget {
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16.0),
         children: [
-          // Streak & Days Tracked Header Card
+          // Streak & Days Tracked Header Card (tap opens Challenges & Badges)
           CustomCard(
             backgroundColor: AppColors.primary,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AchievementsScreen()),
+              );
+            },
             child: Row(
               children: [
                 Container(
@@ -74,6 +81,58 @@ class FortschrittScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Weekly / Monthly Nutrition Trends Card
+          CustomCard(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const NutritionTrendsScreen(),
+                ),
+              );
+            },
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.bar_chart_rounded,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Wochen- & Monats-Nährwerttrends',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Kalorienbilanz, Makros & Mikronährstoff-Ampel (7 / 30 Tage)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
               ],
             ),
           ),

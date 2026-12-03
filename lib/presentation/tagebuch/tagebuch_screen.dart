@@ -12,7 +12,9 @@ import '../food_entry/edit_food_entry_dialog.dart';
 import '../heute/daily_nutrition_analysis_screen.dart';
 import '../food_entry/cookmate_import_dialog.dart';
 import 'copy_meal_screen.dart';
+import 'meal_templates_screen.dart';
 import '../../state/theme_settings_provider.dart';
+import '../../state/meal_template_provider.dart';
 
 class TagebuchScreen extends StatelessWidget {
   const TagebuchScreen({super.key});
@@ -52,6 +54,51 @@ class TagebuchScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _saveAsTemplateDialog(
+    BuildContext context,
+    MealType type,
+    String defaultTitle,
+    List<FoodEntry> entries,
+  ) async {
+    final ctrl = TextEditingController(text: 'Mein $defaultTitle');
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Als Vorlage speichern'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Name der Vorlage',
+            hintText: 'z. B. Power-Frühstück',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Abbrechen'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: const Text('Speichern'),
+          ),
+        ],
+      ),
+    );
+
+    if (name != null && name.isNotEmpty && context.mounted) {
+      await context.read<MealTemplateProvider>().createFromEntries(
+        name: name,
+        defaultMealType: type,
+        entries: entries,
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Vorlage „$name“ gespeichert!')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final journal = context.watch<JournalProvider>();
@@ -69,6 +116,17 @@ class TagebuchScreen extends StatelessWidget {
           style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.bookmarks_outlined, color: AppColors.primary),
+            tooltip: 'Mahlzeiten-Vorlagen',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const MealTemplatesScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Text('👨‍🍳', style: TextStyle(fontSize: 20)),
             tooltip: 'Cookmate Rezept-Import',
@@ -296,7 +354,22 @@ class TagebuchScreen extends StatelessWidget {
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
+              if (entries.isNotEmpty)
+                IconButton(
+                  icon: const Icon(
+                    Icons.bookmark_add_outlined,
+                    color: AppColors.primary,
+                    size: 22,
+                  ),
+                  tooltip: 'Als Vorlage speichern',
+                  onPressed: () => _saveAsTemplateDialog(
+                    context,
+                    type,
+                    title,
+                    entries,
+                  ),
+                ),
               if (!isToday && entries.isNotEmpty)
                 IconButton(
                   icon: const Icon(

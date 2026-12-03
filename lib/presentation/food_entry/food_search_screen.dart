@@ -11,6 +11,7 @@ import 'custom_food_dialog.dart';
 import 'camera_meal_scanner_dialog.dart';
 import 'barcode_scanner_dialog.dart';
 import 'cookmate_import_dialog.dart';
+import 'quick_add_dialog.dart';
 
 class FoodSearchScreen extends StatefulWidget {
   final MealType targetMealType;
@@ -263,6 +264,24 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                                 context: context,
                                 builder: (_) => CookmateImportDialog(targetMealType: widget.targetMealType),
                               );
+                            },
+                          ),
+                          const SizedBox(width: 2),
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                            icon: const Icon(Icons.bolt_rounded, color: AppColors.warning, size: 24),
+                            tooltip: 'Quick-Add (Kalorien schnell buchen)',
+                            onPressed: () async {
+                              final added = await showDialog<bool>(
+                                context: context,
+                                builder: (_) => QuickAddDialog(targetMealType: widget.targetMealType),
+                              );
+                              if (added == true && mounted) {
+                                setState(() {
+                                  _addedCount++;
+                                });
+                              }
                             },
                           ),
                           const SizedBox(width: 2),

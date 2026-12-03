@@ -6,6 +6,7 @@ import '../../core/widgets/custom_card.dart';
 import '../../data/models/models.dart';
 import '../../state/recipe_provider.dart';
 import 'recipe_detail_screen.dart';
+import 'meal_planner_screen.dart';
 
 class EntdeckenScreen extends StatelessWidget {
   const EntdeckenScreen({super.key});
@@ -25,6 +26,20 @@ class EntdeckenScreen extends StatelessWidget {
             fontWeight: FontWeight.w900,
           ),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(
+              Icons.calendar_view_week_rounded,
+              color: AppColors.primary,
+            ),
+            tooltip: 'Wochenplaner & Einkaufsliste',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MealPlannerScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -23,6 +23,7 @@ import 'activities_screen.dart';
 import 'notes_screen.dart';
 import 'streak_calendar_screen.dart';
 import 'nutri_points_dialog.dart';
+import 'fasting_screen.dart';
 import '../../state/gamification_provider.dart';
 import '../../state/theme_settings_provider.dart';
 import '../../data/services/local_storage_service.dart';
@@ -287,6 +288,10 @@ class HeuteScreen extends StatelessWidget {
 
             // Section 2: Banner / Daily Tip Card (Matching Yellow Banner style)
             _buildTipBanner(context),
+            const SizedBox(height: 16),
+
+            // Section 2b: Intermittent Fasting Summary Card
+            const FastingSummaryCard(),
 
             const SizedBox(height: 20),
 

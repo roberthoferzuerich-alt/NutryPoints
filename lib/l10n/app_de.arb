@@ -1,0 +1,23 @@
+{
+  "@@locale": "de",
+  "appName": "NutriPoints",
+  "navHeute": "Heute",
+  "navTagebuch": "Tagebuch",
+  "navFortschritt": "Fortschritt",
+  "navEntdecken": "Entdecken",
+  "navProfil": "Profil",
+  "settings": "Einstellungen",
+  "appearance": "Erscheinungsbild",
+  "language": "Sprache",
+  "reminders": "Erinnerungen",
+  "backupAndExport": "Datensicherung & Export",
+  "releasesAndNews": "Releases & Neuerungen",
+  "intermittentFasting": "Intervallfasten",
+  "mealTemplates": "Mahlzeiten-Vorlagen",
+  "mealPlanner": "Wochenplaner & Einkauf",
+  "nutritionTrends": "Nährwert-Trends",
+  "challengesAndBadges": "Challenges & Abzeichen",
+  "quickAdd": "Quick-Add",
+  "save": "Speichern",
+  "cancel": "Abbrechen"
+}

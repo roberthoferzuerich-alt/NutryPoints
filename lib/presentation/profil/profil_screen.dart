@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -9,9 +8,13 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/custom_card.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../state/profile_provider.dart';
+import '../../state/theme_settings_provider.dart';
 import '../../data/services/cookmate_importer_service.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/models/models.dart';
+import '../../features/releases/screens/release_screen.dart';
+import 'backup_restore_screen.dart';
+import 'reminders_screen.dart';
 import 'target_edit_dialog.dart';
 import 'nutrition_targets_screen.dart';
 import 'swiss_auto_calculator_dialog.dart';
@@ -179,7 +182,7 @@ class ProfilScreen extends StatelessWidget {
     try {
       final result = await FilePicker.pickFiles(type: FileType.any);
 
-      if (result == null || result.isEmpty) return;
+      if (result.isEmpty) return;
 
       final path = result.single.path;
       if (path == null) return;
@@ -810,6 +813,36 @@ class ProfilScreen extends StatelessWidget {
                   ),
                 ),
                 const Divider(color: AppColors.cardBorder, height: 1),
+                Consumer<ThemeSettingsProvider>(
+                  builder: (context, themeProvider, _) {
+                    return Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                            themeProvider.themeMode == ThemeMode.dark
+                                ? Icons.dark_mode_outlined
+                                : Icons.light_mode_outlined,
+                          ),
+                          title: const Text('Erscheinungsbild'),
+                          subtitle: Text(themeProvider.themeModeLabel),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () =>
+                              _showThemeModeDialog(context, themeProvider),
+                        ),
+                        const Divider(color: AppColors.cardBorder, height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.language_rounded),
+                          title: const Text('Sprache'),
+                          subtitle: Text(themeProvider.localeLabel),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () =>
+                              _showLocaleDialog(context, themeProvider),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const Divider(color: AppColors.cardBorder, height: 1),
                 ListTile(
                   leading: const Icon(
                     Icons.palette_outlined,
@@ -836,10 +869,16 @@ class ProfilScreen extends StatelessWidget {
                   ),
                   title: const Text(AppStrings.notifications),
                   subtitle: const Text(
-                    'Erinnerung zum Wasser trinken & Tagebuch',
+                    'Erinnerung zum Wasser trinken, Wiegen & Fasten',
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const RemindersScreen(),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(color: AppColors.cardBorder, height: 1),
                 ListTile(
@@ -848,9 +887,35 @@ class ProfilScreen extends StatelessWidget {
                     color: AppColors.textPrimary,
                   ),
                   title: const Text(AppStrings.privacyAndExport),
-                  subtitle: const Text('Daten lokal speichern & Backup'),
+                  subtitle: const Text('JSON-Backup exportieren & wiederherstellen'),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const BackupRestoreScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(color: AppColors.cardBorder, height: 1),
+                ListTile(
+                  leading: const Icon(
+                    Icons.new_releases_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('Releases & Neuerungen'),
+                  subtitle: const Text('Versionshistorie und aktuelle Änderungen'),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.primary,
+                  ),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ReleaseScreen(),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(color: AppColors.cardBorder, height: 1),
                 ListTile(
@@ -913,6 +978,103 @@ class ProfilScreen extends StatelessWidget {
           ),
 
           const SizedBox(height: 32),
+        ],
+      ),
+    );
+  }
+
+  void _showThemeModeDialog(
+    BuildContext context,
+    ThemeSettingsProvider themeProvider,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Erscheinungsbild'),
+        content: RadioGroup<ThemeMode>(
+          groupValue: themeProvider.themeMode,
+          onChanged: (mode) {
+            if (mode != null) {
+              themeProvider.setThemeMode(mode);
+              Navigator.pop(ctx);
+            }
+          },
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<ThemeMode>(
+                value: ThemeMode.system,
+                title: Text('Systemstandard'),
+                subtitle: Text('Folgt den Geräteeinstellungen'),
+              ),
+              RadioListTile<ThemeMode>(
+                value: ThemeMode.light,
+                title: Text('Hell'),
+              ),
+              RadioListTile<ThemeMode>(
+                value: ThemeMode.dark,
+                title: Text('Dunkel'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Schließen'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLocaleDialog(
+    BuildContext context,
+    ThemeSettingsProvider themeProvider,
+  ) {
+    final currentCode = themeProvider.locale?.languageCode ?? 'system';
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sprache wählen'),
+        content: RadioGroup<String>(
+          groupValue: currentCode,
+          onChanged: (code) {
+            if (code == null) return;
+            themeProvider.setLocale(code == 'system' ? null : Locale(code));
+            Navigator.pop(ctx);
+          },
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<String>(
+                value: 'system',
+                title: Text('Systemstandard'),
+              ),
+              RadioListTile<String>(
+                value: 'de',
+                title: Text('Deutsch'),
+              ),
+              RadioListTile<String>(
+                value: 'fr',
+                title: Text('Français'),
+              ),
+              RadioListTile<String>(
+                value: 'it',
+                title: Text('Italiano'),
+              ),
+              RadioListTile<String>(
+                value: 'en',
+                title: Text('English'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Schließen'),
+          ),
         ],
       ),
     );
