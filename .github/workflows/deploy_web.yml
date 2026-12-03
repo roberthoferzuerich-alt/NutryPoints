@@ -14,6 +14,9 @@ permissions:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +34,7 @@ jobs:
         run: flutter test
 
       - name: Web-App bauen
-        run: flutter build web --release --base-href /NutryPoints/
+        run: flutter build web --release --base-href /NutryPoints/ --no-wasm-dry-run
 
       - name: Pages Artefakt hochladen
         uses: actions/upload-pages-artifact@v3
@@ -39,4 +42,5 @@ jobs:
           path: build/web
 
       - name: Auf GitHub Pages deployen
+        id: deployment
         uses: actions/deploy-pages@v4
