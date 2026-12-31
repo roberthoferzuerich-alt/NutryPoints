@@ -23,6 +23,13 @@ class FastingSummaryCard extends StatelessWidget {
     final session = fasting.activeSession;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isActive = session != null;
+    final accent = isActive ? AppColors.fiber : colorScheme.primary;
+    final progress = isActive ? session.progress().clamp(0.0, 1.0) : 0.0;
+    final trackColor = isDark
+        ? AppColors.darkSurfaceVariant
+        : accent.withValues(alpha: 0.14);
 
     return CustomCard(
       onTap: () {
@@ -30,22 +37,43 @@ class FastingSummaryCard extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const FastingScreen()),
         );
       },
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: (session != null ? AppColors.fiber : colorScheme.primary)
-                  .withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              session != null
-                  ? Icons.timer_rounded
-                  : Icons.hourglass_empty_rounded,
-              color: session != null ? AppColors.fiber : colorScheme.primary,
+          // Circular progress ring timer preview
+          SizedBox(
+            width: 56,
+            height: 56,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: CircularProgressIndicator(
+                    value: isActive ? progress : 0.0,
+                    strokeWidth: 4.5,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: trackColor,
+                    color: accent,
+                  ),
+                ),
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isActive
+                        ? Icons.timer_rounded
+                        : Icons.hourglass_top_rounded,
+                    color: accent,
+                    size: 20,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 14),
@@ -53,16 +81,18 @@ class FastingSummaryCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Text(
                       'Intervallfasten (${fasting.selectedPlan.label})',
                       style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    if (session != null) ...[
-                      const SizedBox(width: 8),
+                    if (isActive)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -70,37 +100,29 @@ class FastingSummaryCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.fiber.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                         ),
                         child: const Text(
                           'Aktiv',
                           style: TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.fiber,
                           ),
                         ),
                       ),
-                    ],
                   ],
                 ),
-                const SizedBox(height: 4),
-                if (session != null) ...[
+                const SizedBox(height: 5),
+                if (isActive)
                   Text(
-                    'Verstrichen: ${_formatDuration(session.elapsed())} • '
+                    'Verstrichen: ${_formatDuration(session.elapsed())} · '
                     'Rest: ${_formatDuration(session.remaining())}',
-                    style: textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: session.progress(),
-                      minHeight: 6,
-                      color: AppColors.fiber,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                  ),
-                ] else
+                  )
+                else
                   Text(
                     'Tippe hier, um deine Fasten-Session zu starten',
                     style: textTheme.bodySmall,
@@ -109,7 +131,23 @@ class FastingSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(Icons.chevron_right_rounded),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? AppColors.darkSurfaceVariant
+                  : AppColors.surfaceSubtle,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );

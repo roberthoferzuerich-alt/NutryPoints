@@ -1,5 +1,22 @@
 # NutriPoints Release Notes
 
+## v1.1.0 (2026-12-31)
+
+**NutriPoints 1.1 – Modernes UI-Redesign**
+
+### Neu
+- **Design-System & Dark-Mode-Schnellschalter:** Neue Farb-, Abstands- und Radien-Tokens mit `Plus Jakarta Sans`, vollständiger Light-/Dark-Mode-Unterstützung und manuellem Umschalter im Header
+- **Animierter Kalorien-Ring:** Vollkreis-Ring mit grünem Verlauf, Count-Up-Animation und Schweizer Zahlenformat (`1'950`)
+- **Schwebende Glassmorphism-Navigation:** Abgerundete Bottom-Bar mit `BackdropFilter`-Blur, Safe-Area-Support und animiertem Pill-Indikator
+
+### Verbessert
+- **Makro-Balken:** Dickere, abgerundete Pill-Balken mit Makro-Farbcode und flüssiger Füll-Animation
+- **Ansicht „Heute“:** Dynamische Tageszeit-Begrüßung, Punkte- und Streak-Pills, veredelte Tages-Tipp-Karte mit Verlauf und Intervallfasten-Karte mit rundem Fortschrittsring
+- **Mahlzeiten:** Farbiges Icon-Badge, Kalorien-Fortschritt je Mahlzeit, freundlicher Empty-State und runder „+“-Button mit Hover-/Press-Feedback
+- **Responsive & Barrierefreiheit:** Zweispalten-Dashboard ab `780 px`, `44 px` Mindest-Touch-Targets, `Semantics`-Labels und Respektierung von `prefers-reduced-motion`
+
+---
+
 ## v1.0.0 (2026-12-03)
 
 **NutriPoints 1.0 – Großes Funktions-Update**

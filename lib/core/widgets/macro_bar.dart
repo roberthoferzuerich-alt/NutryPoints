@@ -20,72 +20,116 @@ class MacroBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.textPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.textSecondary;
+    final trackColor = isDark
+        ? AppColors.darkSurfaceVariant
+        : const Color(0xFFE7EFEA);
 
-        // Horizontal Progress track with small dot indicator matching reference screenshot
-        SizedBox(
-          height: 8,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.centerLeft,
+    return Semantics(
+      label:
+          '$label: ${Formatters.formatCalories(current)} von ${Formatters.formatGram(goal)}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              // Track background
               Container(
+                width: 8,
+                height: 8,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE2E8F0),
-                  borderRadius: BorderRadius.circular(4),
+                  color: activeColor,
+                  shape: BoxShape.circle,
                 ),
               ),
-
-              // Progress fill
-              FractionallySizedBox(
-                widthFactor: ratio,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: activeColor,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-
-              // Small indicator dot at left/progress edge matching design screenshot
-              Positioned(
-                left: (ratio * 80).clamp(0.0, 72.0),
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: activeColor,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: textPrimary,
                   ),
                 ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
 
-        const SizedBox(height: 8),
-        Text(
-          '${Formatters.formatCalories(current)} / ${Formatters.formatGram(goal)}',
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+          // Thicker rounded pill progress track with smooth fill animation
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: SizedBox(
+              height: 10,
+              width: double.infinity,
+              child: Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  Container(color: trackColor),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: ratio),
+                    duration: disableAnimations
+                        ? Duration.zero
+                        : const Duration(milliseconds: 700),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, animatedRatio, _) {
+                      return FractionallySizedBox(
+                        widthFactor: animatedRatio,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            gradient: LinearGradient(
+                              colors: [
+                                activeColor.withValues(alpha: 0.82),
+                                activeColor,
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+
+          const SizedBox(height: 8),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: Formatters.formatCalories(current),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                TextSpan(
+                  text: ' / ${Formatters.formatGram(goal)}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
     );
   }
 }

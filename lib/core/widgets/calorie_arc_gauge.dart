@@ -28,179 +28,280 @@ class CalorieArcGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Left: Eaten Calories
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      Formatters.formatCalories(eatenCalories),
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'Gegessen',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 900);
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.textPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.textSecondary;
+    final trackColor = isDark
+        ? AppColors.darkSurfaceVariant
+        : const Color(0xFFE7EFEA);
 
-              // Center: Semi-circle Arc Gauge
-              SizedBox(
-                width: 170,
-                height: 110,
-                child: CustomPaint(
-                  painter: ArcGaugePainter(
-                    progress: progress,
-                    arcColor: AppColors.primary,
-                    bgColor: const Color(0xFFE2E8F0),
-                    strokeWidth: 14.0,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        Formatters.formatCalories(remainingCalories),
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Übrig',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                  ),
-                ),
+    return Semantics(
+      label:
+          'Kalorienübersicht: ${Formatters.formatCalories(eatenCalories)} gegessen, '
+          '${Formatters.formatCalories(remainingCalories)} übrig, '
+          '${Formatters.formatCalories(burnedCalories)} verbrannt',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Left: Eaten Calories
+            Expanded(
+              child: _CalorieStatColumn(
+                value: eatenCalories,
+                label: 'Gegessen',
+                icon: Icons.restaurant_rounded,
+                iconColor: isDark ? AppColors.darkPrimary : AppColors.primary,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                duration: duration,
               ),
+            ),
 
-              // Right: Burned Calories
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      Formatters.formatCalories(burnedCalories),
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+            // Center: Animated Circular Ring with Gradient & Count-Up
+            SizedBox(
+              width: 158,
+              height: 158,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: progress),
+                duration: duration,
+                curve: Curves.easeOutCubic,
+                builder: (context, animatedProgress, _) {
+                  return CustomPaint(
+                    painter: RingGaugePainter(
+                      progress: animatedProgress,
+                      bgColor: trackColor,
+                      startColor: isDark
+                          ? const Color(0xFF34D399)
+                          : AppColors.primaryGradientStart,
+                      endColor: isDark
+                          ? const Color(0xFF059669)
+                          : AppColors.primaryGradientEnd,
+                      strokeWidth: 14.0,
+                    ),
+                    child: Center(
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(
+                          begin: 0,
+                          end: remainingCalories.toDouble(),
+                        ),
+                        duration: duration,
+                        curve: Curves.easeOutCubic,
+                        builder: (context, animatedValue, _) {
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                Formatters.formatCalories(animatedValue),
+                                style: TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w800,
+                                  color: textPrimary,
+                                  letterSpacing: -0.8,
+                                  height: 1.05,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Übrig',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'von ${Formatters.formatCalories(targetCalories)}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: textSecondary.withValues(alpha: 0.8),
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'Verbrannt',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
-            ],
-          ),
-        ],
+            ),
+
+            // Right: Burned Calories
+            Expanded(
+              child: _CalorieStatColumn(
+                value: burnedCalories,
+                label: 'Verbrannt',
+                icon: Icons.local_fire_department_rounded,
+                iconColor: AppColors.fat,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                duration: duration,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class ArcGaugePainter extends CustomPainter {
+class _CalorieStatColumn extends StatelessWidget {
+  final int value;
+  final String label;
+  final IconData icon;
+  final Color iconColor;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Duration duration;
+
+  const _CalorieStatColumn({
+    required this.value,
+    required this.label,
+    required this.icon,
+    required this.iconColor,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.duration,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: iconColor.withValues(alpha: 0.14),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 17, color: iconColor),
+        ),
+        const SizedBox(height: 8),
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: value.toDouble()),
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          builder: (context, animatedValue, _) {
+            return Text(
+              Formatters.formatCalories(animatedValue),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class RingGaugePainter extends CustomPainter {
   final double progress;
-  final Color arcColor;
   final Color bgColor;
+  final Color startColor;
+  final Color endColor;
   final double strokeWidth;
 
-  ArcGaugePainter({
+  RingGaugePainter({
     required this.progress,
-    required this.arcColor,
     required this.bgColor,
+    required this.startColor,
+    required this.endColor,
     required this.strokeWidth,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height - 10);
-    final radius = (size.width / 2) - (strokeWidth / 2);
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) / 2) - (strokeWidth / 2);
+    final rect = Rect.fromCircle(center: center, radius: radius);
 
-    const startAngle = math.pi * 0.85; // ~153 degrees
-    const sweepAngle = math.pi * 1.3;  // Sweep across top arc
-
-    // Draw Background Arc
+    // Background track ring
     final bgPaint = Paint()
       ..color = bgColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      startAngle,
-      sweepAngle,
-      false,
-      bgPaint,
-    );
+    canvas.drawCircle(center, radius, bgPaint);
 
-    // Draw Progress Arc
+    // Active progress ring with smooth sweep gradient
     if (progress > 0) {
-      final activeSweep = sweepAngle * progress;
+      const startAngle = -math.pi / 2;
+      final activeSweep = (2 * math.pi) * progress.clamp(0.0, 1.0);
+
+      final gradient = SweepGradient(
+        startAngle: 0,
+        endAngle: 2 * math.pi,
+        colors: [startColor, endColor, startColor],
+        stops: const [0.0, 0.55, 1.0],
+        transform: const GradientRotation(-math.pi / 2),
+      );
+
       final progressPaint = Paint()
-        ..color = arcColor
+        ..shader = gradient.createShader(rect)
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
 
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        startAngle,
-        activeSweep,
-        false,
-        progressPaint,
-      );
+      canvas.drawArc(rect, startAngle, activeSweep, false, progressPaint);
 
-      // Draw end-cap indicator dot
+      // Subtle glowing end-cap dot
       final currentAngle = startAngle + activeSweep;
       final dotDx = center.dx + radius * math.cos(currentAngle);
       final dotDy = center.dy + radius * math.sin(currentAngle);
+      final dotOffset = Offset(dotDx, dotDy);
 
-      final dotPaint = Paint()
-        ..color = AppColors.primary
-        ..style = PaintingStyle.fill;
-
-      canvas.drawCircle(Offset(dotDx, dotDy), strokeWidth / 3, dotPaint);
+      canvas.drawCircle(
+        dotOffset,
+        strokeWidth / 2.2,
+        Paint()..color = Colors.white,
+      );
+      canvas.drawCircle(
+        dotOffset,
+        strokeWidth / 3.2,
+        Paint()..color = startColor,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(covariant ArcGaugePainter oldDelegate) {
+  bool shouldRepaint(covariant RingGaugePainter oldDelegate) {
     return oldDelegate.progress != progress ||
-        oldDelegate.arcColor != arcColor ||
-        oldDelegate.bgColor != bgColor;
+        oldDelegate.bgColor != bgColor ||
+        oldDelegate.startColor != startColor ||
+        oldDelegate.endColor != endColor;
   }
 }

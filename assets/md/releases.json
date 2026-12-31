@@ -1,5 +1,41 @@
 [
   {
+    "version": "1.1.0",
+    "date": "2026-12-31",
+    "title": "NutriPoints 1.1 – Modernes UI-Redesign",
+    "summary": "Überarbeitetes Wellness-Design für die Ansicht „Heute“ mit animiertem Kalorien-Ring, Glassmorphism-Navigation, Dark-Mode-Schnellschalter, responsivem Zweispalten-Layout und veredelten Karten.",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "Neues Design-System mit Plus Jakarta Sans, 4/8-px-Abstandssystem, weichen Karten (22 px Radius), abgestimmten Light- und Dark-Mode-Farbpaletten sowie manueller Dark-/Light-Umschaltung direkt im Header"
+      },
+      {
+        "type": "feature",
+        "text": "Animierter Vollkreis-Kalorien-Ring mit grünem Verlauf, Count-Up-Animation im Schweizer Zahlenformat (1'950) und tabellarischen Ziffern"
+      },
+      {
+        "type": "feature",
+        "text": "Schwebende Bottom-Navigation mit Glassmorphism-Effekt (BackdropFilter), Safe-Area-Support und animierter Pill-Hervorhebung"
+      },
+      {
+        "type": "improvement",
+        "text": "Dickere, abgerundete Makro-Fortschrittsbalken mit Farbcode und flüssiger Füll-Animation"
+      },
+      {
+        "type": "improvement",
+        "text": "Dynamische Tageszeit-Begrüßung, moderne Punkte- und Streak-Pills, veredelte Tages-Tipp-Karte mit Verlauf sowie Intervallfasten-Karte mit rundem Fortschrittsring"
+      },
+      {
+        "type": "improvement",
+        "text": "Mahlzeiten-Zeilen mit farbigem Icon-Badge, Kalorien-Fortschrittsbalken, freundlichem Empty-State und rundem „+“-Button mit Hover-/Press-Effekt"
+      },
+      {
+        "type": "improvement",
+        "text": "Responsives Zweispalten-Dashboard ab 780 px, verbesserte Barrierefreiheit (44 px Touch-Targets, ARIA/Semantics-Labels, respektiertes prefers-reduced-motion)"
+      }
+    ]
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-03",
     "title": "NutriPoints 1.0 – Großes Funktions-Update",
